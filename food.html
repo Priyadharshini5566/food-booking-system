@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodieCart — React Frontend Only</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a; /* slate-900 */
+      --card: #111827; /* gray-900 */
+      --muted: #94a3b8; /* slate-400 */
+      --text: #e5e7eb; /* gray-200 */
+      --brand: #22c55e; /* green-500 */
+      --brand-600: #16a34a; /* green-600 */
+      --outline: #1f2937; /* gray-800 */
+      --danger: #ef4444; /* red-500 */
+      --warning: #f59e0b; /* amber-500 */
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 10% -20%, #1f2937 0, var(--bg) 60%), linear-gradient(180deg, #0b1222, var(--bg));
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(2,6,23,0.8), rgba(2,6,23,0.2));
+      border-bottom: 1px solid var(--outline);
+      padding: 14px 20px;
+    }
+    .brand { font-weight: 800; letter-spacing: .5px; font-size: 20px; display: flex; gap: 10px; align-items: center; }
+    .brand .logo { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(135deg, var(--brand), #84cc16); color: #0b1222; font-weight: 900; }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      background: var(--brand);
+      color: #032210;
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 20px rgba(34,197,94,.2);
+      transition: transform .15s ease, background .2s ease, box-shadow .3s ease;
+    }
+    .btn:hover { background: var(--brand-600); transform: translateY(-1px); box-shadow: 0 16px 32px rgba(34,197,94,.25); }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--outline); box-shadow: none; }
+    .btn.ghost:hover { border-color: var(--muted); }
+
+    .grid { display: grid; gap: 16px; }
+    .hero { display:grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items:center; margin: 24px 0 10px; }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); border: 1px solid var(--outline); border-radius: 18px; overflow: hidden; }
+    .card.pad { padding: 18px; }
+
+    .searchbar { display:flex; gap:12px; flex-wrap: wrap; }
+    .input, .select {
+      flex: 1 1 220px; min-width: 200px;
+      background: #0b1222; border: 1px solid var(--outline); color: var(--text);
+      padding: 12px 14px; border-radius: 12px; outline: none;
+    }
+
+    .menu { display:grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+    .menu .item { grid-column: span 4; display:flex; gap:12px; padding:12px; border-radius:16px; border: 1px solid var(--outline); background: #0b1222; }
+    .menu .item:hover { border-color: #243244; }
+    .thumb { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; border:1px solid var(--outline); }
+    .item .title { font-weight: 700; }
+    .price { font-weight: 800; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .row { display:flex; align-items:center; justify-content: space-between; gap: 12px; }
+    .qty {
+      display:flex; align-items:center; gap:8px; border:1px solid var(--outline); border-radius: 12px; padding:6px;
+    }
+    .qty button { background: transparent; color: var(--text); border:none; font-size: 18px; width:28px; height:28px; border-radius: 8px; cursor:pointer; }
+    .qty span { min-width: 20px; text-align:center; }
+
+    .split { display:grid; grid-template-columns: 1.2fr .8fr; gap: 16px; margin-top: 16px; }
+
+    .cart { position: sticky; top: 76px; }
+    .cart .line { display:flex; align-items:center; justify-content: space-between; gap:8px; padding:10px 0; border-bottom:1px dashed #1f2a3a; }
+    .cart .line:last-child { border-bottom: 0; }
+
+    .small { font-size: 12px; }
+    .tag { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #0b1222; border: 1px solid var(--outline); color: var(--muted); }
+
+    .steps { display:flex; gap:10px; flex-wrap: wrap; }
+    .step { display:flex; align-items:center; gap:8px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--outline); background: #0b1222; }
+    .step .dot { width: 8px; height: 8px; border-radius:999px; background: #374151; }
+    .step.active { border-color: var(--brand); color: #d1fae5; }
+    .step.active .dot { background: var(--brand); }
+
+    .footer { text-align:center; padding: 30px 10px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 980px){
+      .hero { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; }
+      .menu .item { grid-column: span 6; }
+    }
+    @media (max-width: 680px){
+      .menu .item { grid-column: span 12; }
+      .brand { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="logo">🍽️</span> FoodieCart</div>
+    <div class="nav-actions">
+      <button class="btn ghost" id="link-home">Home</button>
+      <button class="btn ghost" id="link-menu">Menu</button>
+      <button class="btn" id="link-cart">Cart (<span id="navCartCount">0</span>)</button>
+    </div>
+  </nav>
+
+  <div id="root" class="container"></div>
+
+  <footer class="footer">Frontend-only demo • React + LocalStorage • No backend required</footer>
+
+  <!-- React 18 + Babel (for JSX in browser) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+
+  <script type="text/babel">
+    const { useEffect, useMemo, useReducer, useState } = React;
+
+    /********************\n     * Mock Data        *
+     ********************/
+    const CATEGORIES = [
+      { id: 'popular', name: 'Popular' },
+      { id: 'pizza', name: 'Pizza' },
+      { id: 'indian', name: 'Indian' },
+      { id: 'burger', name: 'Burgers' },
+      { id: 'dessert', name: 'Dessert' },
+      { id: 'drinks', name: 'Drinks' },
+    ];
+
+    const MENU = [
+      { id: 'm1', name: 'Margherita Pizza', price: 249, category: 'pizza', img: 'https://images.unsplash.com/photo-1548365328-8b5f64f08b38?q=80&w=800&auto=format&fit=crop', desc: 'Classic mozzarella, basil, tangy sauce.' },
+      { id: 'm2', name: 'Paneer Tikka Pizza', price: 329, category: 'pizza', img: 'https://images.unsplash.com/photo-1615719413546-198b25453f85?q=80&w=800&auto=format&fit=crop', desc: 'Spiced paneer, onions, capsicum.' },
+      { id: 'm3', name: 'Masala Dosa', price: 159, category: 'indian', img: 'https://images.unsplash.com/photo-1631452180519-0f4ccb4bbdb5?q=80&w=800&auto=format&fit=crop', desc: 'Crispy dosa, potato masala, chutneys.' },
+      { id: 'm4', name: 'Butter Chicken', price: 299, category: 'indian', img: 'https://images.unsplash.com/photo-1604908813112-9e01c7a3bc21?q=80&w=800&auto=format&fit=crop', desc: 'Creamy tomato gravy, tender chicken.' },
+      { id: 'm5', name: 'Veg Burger', price: 129, category: 'burger', img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=800&auto=format&fit=crop', desc: 'Crispy patty, fresh veggies, sauce.' },
+      { id: 'm6', name: 'Cheese Burger', price: 169, category: 'burger', img: 'https://images.unsplash.com/photo-1550317138-10000687a72b?q=80&w=800&auto=format&fit=crop', desc: 'Juicy patty, melted cheese.' },
+      { id: 'm7', name: 'Gulab Jamun', price: 99, category: 'dessert', img: 'https://images.unsplash.com/photo-1601050690499-c4f2b12fc3e9?q=80&w=800&auto=format&fit=crop', desc: 'Warm syrupy dumplings.' },
+      { id: 'm8', name: 'Brownie Sundae', price: 149, category: 'dessert', img: 'https://images.unsplash.com/photo-1551024709-8f23befc6cf7?q=80&w=800&auto=format&fit=crop', desc: 'Chocolate brownie, ice cream, nuts.' },
+      { id: 'm9', name: 'Mango Lassi', price: 89, category: 'drinks', img: 'https://images.unsplash.com/photo-1523374228107-6e44bd2b524e?q=80&w=800&auto=format&fit=crop', desc: 'Sweet, creamy, refreshing.' },
+      { id: 'm10', name: 'Lemon Iced Tea', price: 79, category: 'drinks', img: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=800&auto=format&fit=crop', desc: 'Zesty, chilled, uplifting.' },
+      { id: 'm11', name: 'Chicken Biryani', price: 279, category: 'indian', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop', desc: 'Fragrant rice, spices, tender chicken.' },
+      { id: 'm12', name: 'Veg Biryani', price: 219, category: 'indian', img: 'https://images.unsplash.com/photo-1625944525603-990cf3f9bb57?q=80&w=800&auto=format&fit=crop', desc: 'Aromatic rice, fresh veggies.' },
+    ];
+
+    const formatINR = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n);
+
+    /********************\n     * Local Storage    *
+     ********************/
+    const LS_KEYS = {
+      CART: 'foodie.cart',
+      ADDRESS: 'foodie.address',
+      ORDER: 'foodie.order',
+    };
+
+    const loadLS = (key, fallback) => {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+    };
+    const saveLS = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+
+    /********************\n     * Router (simple)  *
+     ********************/
+    const useHashRoute = () => {
+      const [hash, setHash] = useState(() => location.hash || '#home');
+      useEffect(() => {
+        const onHash = () => setHash(location.hash || '#home');
+        window.addEventListener('hashchange', onHash);
+        return () => window.removeEventListener('hashchange', onHash);
+      }, []);
+      return [hash, (h) => { location.hash = h; setHash(h); }];
+    };
+
+    /********************\n     * Cart State       *
+     ********************/
+    const cartReducer = (state, action) => {
+      switch(action.type){
+        case 'init': return action.payload;
+        case 'add': {
+          const { id } = action;
+          const qty = (state[id]?.qty || 0) + 1;
+          const next = { ...state, [id]: { id, qty } };
+          saveLS(LS_KEYS.CART, next);
+          return next;
+        }
+        case 'inc': {
+          const next = { ...state, [action.id]: { id: action.id, qty: (state[action.id]?.qty||0) + 1 } };
+          saveLS(LS_KEYS.CART, next); return next;
+        }
+        case 'dec': {
+          const cur = state[action.id]?.qty || 0;
+          const qty = Math.max(0, cur - 1);
+          const next = { ...state, [action.id]: { id: action.id, qty } };
+          if (qty === 0) delete next[action.id];
+          saveLS(LS_KEYS.CART, next); return next;
+        }
+        case 'remove': {
+          const next = { ...state }; delete next[action.id]; saveLS(LS_KEYS.CART, next); return next;
+        }
+        case 'clear': saveLS(LS_KEYS.CART, {}); return {};
+        default: return state;
+      }
+    };
+
+    /********************\n     * Components       *
+     ********************/
+    const NavSync = ({ cartCount }) => {
+      useEffect(() => { document.getElementById('navCartCount').textContent = cartCount; }, [cartCount]);
+      useEffect(() => {
+        const links = [ ['link-home', '#home'], ['link-menu', '#menu'], ['link-cart', '#cart'] ];
+        links.forEach(([id, hash]) => {
+          const el = document.getElementById(id);
+          if(el){ el.onclick = () => location.hash = hash; }
+        });
+      }, []);
+      return null;
+    };
+
+    const Hero = ({ goMenu }) => (
+      <div className="hero">
+        <div className="card pad">
+          <div className="tag">🚀 Fast • 🍽️ Fresh • 💳 Cash/Card</div>
+          <h1 style={{fontSize:32, margin:'10px 0 6px', lineHeight:1.2}}>Order delicious food in minutes</h1>
+          <p className="muted" style={{marginBottom:16}}>Browse the menu, add to cart, and checkout. Frontend-only demo with React + LocalStorage (no backend).
+          </p>
+          <div style={{display:'flex', gap:10, flexWrap:'wrap'}}>
+            <button className="btn" onClick={goMenu}>Browse Menu</button>
+            <a className="btn ghost" href="#track">Track Order</a>
+          </div>
+          <div style={{marginTop:12, display:'flex', gap:10, flexWrap:'wrap'}}>
+            <span className="step active"><span className="dot"/>Choose Items</span>
+            <span className="step"><span className="dot"/>Checkout</span>
+            <span className="step"><span className="dot"/>Delivered</span>
+          </div>
+        </div>
+        <div className="card" style={{overflow:'hidden'}}>
+          <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1200&auto=format&fit=crop" alt="biryani" style={{width:'100%', height: '100%', objectFit:'cover', display:'block'}}/>
+        </div>
+      </div>
+    );
+
+    const MenuList = ({ onAdd }) => {
+      const [query, setQuery] = useState('');
+      const [cat, setCat] = useState('all');
+      const [sort, setSort] = useState('pop');
+
+      const filtered = useMemo(() => {
+        let items = MENU;
+        if (cat !== 'all') items = items.filter(i => i.category === cat);
+        if (query) items = items.filter(i => i.name.toLowerCase().includes(query.toLowerCase()));
+        if (sort === 'priceAsc') items = [...items].sort((a,b) => a.price - b.price);
+        if (sort === 'priceDesc') items = [...items].sort((a,b) => b.price - a.price);
+        return items;
+      }, [query, cat, sort]);
+
+      return (
+        <div className="card pad">
+          <div className="row" style={{marginBottom: 12}}>
+            <div className="searchbar" style={{flex:1}}>
+              <input className="input" placeholder="Search dishes…" value={query} onChange={e=>setQuery(e.target.value)} />
+              <select className="select" value={cat} onChange={e=>setCat(e.target.value)}>
+                <option value="all">All categories</option>
+                {CATEGORIES.filter(c=>c.id!=='popular').map(c => (<option key={c.id} value={c.id}>{c.name}</option>))}
+              </select>
+              <select className="select" value={sort} onChange={e=>setSort(e.target.value)}>
+                <option value="pop">Sort: Popular</option>
+                <option value="priceAsc">Price: Low to High</option>
+                <option value="priceDesc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+          <div className="menu">
+            {filtered.map(item => (
+              <div className="item" key={item.id}>
+                <img className="thumb" src={item.img} alt={item.name} />
+                <div style={{flex:1}}>
+                  <div className="row"><span className="title">{item.name}</span><span className="price">{formatINR(item.price)}</span></div>
+                  <div className="muted" style={{margin:'6px 0 10px'}}>{item.desc}</div>
+                  <button className="btn" onClick={()=>onAdd(item.id)}>Add to Cart</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const CartPanel = ({ cart, dispatch }) => {
+      const lines = Object.values(cart).map(l => ({...l, item: MENU.find(m=>m.id===l.id)}));
+      const subtotal = lines.reduce((s,l)=> s + l.item.price * l.qty, 0);
+      const delivery = subtotal > 599 ? 0 : 29;
+      const tax = Math.round(subtotal * 0.05);
+      const total = subtotal + delivery + tax;
+
+      return (
+        <div className="card pad cart">
+          <div className="row" style={{marginBottom: 8}}>
+            <strong>Cart</strong>
+            {lines.length>0 && <button className="btn ghost" onClick={()=>dispatch({type:'clear'})}>Clear</button>}
+          </div>
+          {lines.length===0 && <div className="muted">Your cart is empty.</div>}
+          {lines.map(line => (
+            <div className="line" key={line.id}>
+              <div style={{display:'flex', alignItems:'center', gap:8}}>
+                <img src={line.item.img} alt="" style={{width:40,height:40,borderRadius:10,border:'1px solid var(--outline)'}} />
+                <div>
+                  <div style={{fontWeight:700}}>{line.item.name}</div>
+                  <div className="muted small">{formatINR(line.item.price)}</div>
+                </div>
+              </div>
+              <div className="qty">
+                <button onClick={()=>dispatch({type:'dec', id: line.id})}>−</button>
+                <span>{line.qty}</span>
+                <button onClick={()=>dispatch({type:'inc', id: line.id})}>+</button>
+              </div>
+            </div>
+          ))}
+          <div style={{height:10}}/>
+          <div className="row small"><span className="muted">Subtotal</span><span>{formatINR(subtotal)}</span></div>
+          <div className="row small"><span className="muted">Tax (5%)</span><span>{formatINR(tax)}</span></div>
+          <div className="row small"><span className="muted">Delivery</span><span>{delivery? formatINR(delivery): 'Free'}</span></div>
+          <div className="row" style={{marginTop:8}}><strong>Total</strong><strong>{formatINR(total)}</strong></div>
+          <a className="btn" style={{display:'block', textAlign:'center', marginTop:10}} href="#checkout">Checkout</a>
+        </div>
+      );
+    };
+
+    const AddressForm = ({ onSubmit }) => {
+      const [form, setForm] = useState(() => loadLS(LS_KEYS.ADDRESS, { name:'', phone:'', address:'', note:'' }));
+      const set = (k,v) => setForm(s=> ({...s,[k]:v}));
+      return (
+        <div className="card pad">
+          <strong>Delivery Details</strong>
+          <div className="grid" style={{gridTemplateColumns:'1fr 1fr', marginTop:10}}>
+            <input className="input" placeholder="Full name" value={form.name} onChange={e=>set('name', e.target.value)} />
+            <input className="input" placeholder="Phone" value={form.phone} onChange={e=>set('phone', e.target.value)} />
+          </div>
+          <textarea className="input" style={{marginTop:10, minHeight:90, resize:'vertical'}} placeholder="Address" value={form.address} onChange={e=>set('address', e.target.value)} />
+          <input className="input" style={{marginTop:10}} placeholder="Note to rider (optional)" value={form.note} onChange={e=>set('note', e.target.value)} />
+          <button className="btn" style={{marginTop:12}} onClick={()=>{ saveLS(LS_KEYS.ADDRESS, form); onSubmit(form); }}>Save & Continue</button>
+        </div>
+      );
+    };
+
+    const Summary = ({ cart }) => {
+      const lines = Object.values(cart).map(l => ({...l, item: MENU.find(m=>m.id===l.id)}));
+      const subtotal = lines.reduce((s,l)=> s + l.item.price * l.qty, 0);
+      const delivery = subtotal > 599 ? 0 : 29;
+      const tax = Math.round(subtotal * 0.05);
+      const total = subtotal + delivery + tax;
+      return (
+        <div className="card pad">
+          <strong>Order Summary</strong>
+          {lines.map(line => (
+            <div key={line.id} className="row small" style={{marginTop:8}}>
+              <span>{line.item.name} × {line.qty}</span>
+              <span>{formatINR(line.item.price * line.qty)}</span>
+            </div>
+          ))}
+          <div className="row small" style={{marginTop:8}}><span className="muted">Subtotal</span><span>{formatINR(subtotal)}</span></div>
+          <div className="row small"><span className="muted">Tax</span><span>{formatINR(tax)}</span></div>
+          <div className="row small"><span className="muted">Delivery</span><span>{delivery? formatINR(delivery): 'Free'}</span></div>
+          <div className="row" style={{marginTop:8}}><strong>Total</strong><strong>{formatINR(total)}</strong></div>
+        </div>
+      );
+    };
+
+    const PaymentBox = ({ onPlace }) => {
+      const [method, setMethod] = useState('cod');
+      return (
+        <div className="card pad">
+          <strong>Payment</strong>
+          <div className="grid" style={{gridTemplateColumns:'1fr 1fr', marginTop:10}}>
+            <label className="step" style={{cursor:'pointer'}}>
+              <input type="radio" name="pay" value="cod" checked={method==='cod'} onChange={()=>setMethod('cod')} />
+              <span>Cash on Delivery</span>
+            </label>
+            <label className="step" style={{cursor:'pointer'}}>
+              <input type="radio" name="pay" value="card" checked={method==='card'} onChange={()=>setMethod('card')} />
+              <span>UPI / Card (mock)</span>
+            </label>
+          </div>
+          <button className="btn" style={{marginTop:12, width:'100%'}} onClick={()=>onPlace(method)}>Place Order</button>
+          <div className="muted small" style={{marginTop:8}}>Payment is simulated for demo purposes.</div>
+        </div>
+      );
+    };
+
+    const Track = () => {
+      const order = loadLS(LS_KEYS.ORDER, null);
+      if(!order){
+        return (
+          <div className="card pad">
+            <strong>Track Order</strong>
+            <p className="muted">No active order found. Place an order to track it.</p>
+            <a className="btn" href="#menu">Go to Menu</a>
+          </div>
+        );
+      }
+      const steps = ['Received', 'Preparing', 'On the way', 'Delivered'];
+      const now = Date.now();
+      const elapsed = Math.min(3, Math.floor((now - order.createdAt) / (1000 * 60 * 5))); // every 5 mins progresses
+      const activeIdx = Math.min(elapsed, 3);
+      return (
+        <div className="card pad">
+          <div className="row"><strong>Order #{order.id}</strong><span className="tag">{new Date(order.createdAt).toLocaleString()}</span></div>
+          <div className="steps" style={{marginTop:12}}>
+            {steps.map((s, i) => (
+              <span key={s} className={"step" + (i<=activeIdx ? ' active' : '')}><span className="dot"/>{s}</span>
+            ))}
+          </div>
+          <div style={{marginTop:12}}>
+            <a className="btn ghost" href="#home">Back to Home</a>
+          </div>
+        </div>
+      );
+    };
+
+    const App = () => {
+      const [hash, go] = useHashRoute();
+      const [cart, dispatch] = useReducer(cartReducer, {});
+      const cartCount = Object.values(cart).reduce((n,l)=>n+l.qty,0);
+
+      useEffect(() => { dispatch({type:'init', payload: loadLS(LS_KEYS.CART, {})}); }, []);
+
+      useEffect(() => {
+        // update nav cart count
+        document.getElementById('navCartCount').textContent = cartCount;
+      }, [cartCount]);
+
+      const placeOrder = (method) => {
+        const lines = Object.values(cart);
+        if(lines.length===0){ alert('Your cart is empty.'); return; }
+        const id = Math.floor(100000 + Math.random()*900000).toString();
+        const payload = { id, createdAt: Date.now(), method, items: lines };
+        saveLS(LS_KEYS.ORDER, payload);
+        dispatch({type:'clear'});
+        alert('Order placed! Your order id is #' + id);
+        location.hash = '#track';
+      };
+
+      return (
+        <div>
+          <NavSync cartCount={cartCount}/>
+          {hash==='#home' && (
+            <>
+              <Hero goMenu={()=>go('#menu')}/>
+              <div className="split">
+                <div className="card pad">
+                  <strong>Why FoodieCart?</strong>
+                  <ul>
+                    <li>Blazing-fast UI with React 18.</li>
+                    <li>LocalStorage powered cart and tracking.</li>
+                    <li>Responsive layout, works great on mobile.</li>
+                  </ul>
+                </div>
+                <div className="card pad">
+                  <strong>How it works</strong>
+                  <ol>
+                    <li>Browse the menu and add your favourites.</li>
+                    <li>Enter delivery details at checkout.</li>
+                    <li>Place order (mock payment) & track status.</li>
+                  </ol>
+                </div>
+              </div>
+            </>
+          )}
+
+          {hash==='#menu' && (
+            <div className="split">
+              <MenuList onAdd={id=>dispatch({type:'add', id})}/>
+              <CartPanel cart={cart} dispatch={dispatch}/>
+            </div>
+          )}
+
+          {hash==='#cart' && (
+            <div className="split">
+              <MenuList onAdd={id=>dispatch({type:'add', id})}/>
+              <CartPanel cart={cart} dispatch={dispatch}/>
+            </div>
+          )}
+
+          {hash==='#checkout' && (
+            <div className="split">
+              <AddressForm onSubmit={()=>{}}/>
+              <div className="grid">
+                <Summary cart={cart}/>
+                <PaymentBox onPlace={placeOrder}/>
+              </div>
+            </div>
+          )}
+
+          {hash==='#track' && (
+            <Track/>
+          )}
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App/>);
+  </script>
+</body>
+</html>
